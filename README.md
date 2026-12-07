@@ -4,6 +4,18 @@ Terminal UI (TUI) to set **ASUS Aura / ARGB** colors through system **OpenRGB**.
 
 Typical setup: OpenRGB device `0` is the mainboard Aura controller, with zones such as *Aura Mainboard* and *Aura Addressable 1/2/3*. Confirm indices with `openrgb --list-devices`. Machine-specific wiring: [docs/HARDWARE.md](docs/HARDWARE.md).
 
+## Install prebuilt binary
+
+Grab the static x86_64 Linux build from [GitHub releases](https://github.com/ckirua/colorfan/releases) — a single binary with no runtime dependencies:
+
+```bash
+mkdir -p ~/.local/bin
+curl -fsSL https://github.com/ckirua/colorfan/releases/latest/download/colorfan-x86_64-linux-musl -o ~/.local/bin/colorfan
+chmod +x ~/.local/bin/colorfan
+```
+
+Pin a version by replacing `latest` with a tag, e.g. `releases/download/v0.2.0/colorfan-x86_64-linux-musl`. An `openrgb` binary must still exist on the machine (distro package or [official release](https://github.com/CalcProgrammer1/OpenRGB/releases)); colorfan drives it.
+
 ## Build & run
 
 ```bash
