@@ -29,10 +29,16 @@ fn run() -> Result<()> {
         (None, None) => {}
         (Some(arg), None) if arg == "--off" => return turn_off(),
         (Some(arg), None) if arg == "--help" || arg == "-h" => {
-            println!("Usage: colorfan [--off]\n\nWithout arguments, open the TUI.\n  --off  Set every zone on the configured device to black, save, and exit.");
+            println!(
+                "Usage: colorfan [--off | --version]\n\nWithout arguments, open the TUI.\n  --off      Set every zone on the configured device to black, save, and exit.\n  --version  Print the version and exit."
+            );
             return Ok(());
         }
-        _ => anyhow::bail!("usage: colorfan [--off]"),
+        (Some(arg), None) if arg == "--version" || arg == "-V" => {
+            println!("colorfan {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        }
+        _ => anyhow::bail!("usage: colorfan [--off | --version]"),
     }
 
     let config = Config::load().context("loading config")?;
