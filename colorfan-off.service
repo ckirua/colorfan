@@ -1,0 +1,13 @@
+[Unit]
+Description=Turn configured Colorfan device LEDs off at boot
+
+[Service]
+Type=oneshot
+Environment=OPENRGB_PATH=/usr/bin/openrgb
+Environment=OPENRGB_USE_SUDO=0
+Environment=COLORFAN_SDK=0
+ExecStart=%h/.local/bin/colorfan --off
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

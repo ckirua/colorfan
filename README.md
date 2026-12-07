@@ -14,6 +14,34 @@ cargo build --release && ./target/release/colorfan
 
 Requires `openrgb` on `PATH` (or set `OPENRGB_PATH`). `Cargo.lock` is tracked (binary app).
 
+## LEDs off at boot
+
+`colorfan --off` runs without a terminal: it discovers every zone on the configured
+device, applies black (`000000`), saves those colors only after a successful apply,
+and exits. Other devices are unchanged. Normal TUI startup remains interactive.
+
+Install the binary and the included systemd **user** service:
+
+```bash
+cargo build --release
+install -Dm755 target/release/colorfan ~/.local/bin/colorfan
+install -Dm644 colorfan-off.service ~/.config/systemd/user/colorfan-off.service
+systemctl --user daemon-reload
+systemctl --user enable --now colorfan-off.service
+loginctl enable-linger "$USER"
+```
+
+Lingering starts the user manager at boot without login; enabling it may require
+administrator authorization. The service uses `/usr/bin/openrgb`, CLI mode, and
+the user's normal Colorfan config, without sudo. Hardware access must already be
+available to that user. It runs once, leaving later TUI color changes alone.
+Inspect the latest result with `journalctl --user -u colorfan-off.service -b`.
+Disable boot-off with `systemctl --user disable colorfan-off.service`.
+
+This applies **after Linux starts the service**, including OpenRGB's probe delay.
+To keep LEDs dark during power-on/POST as well, configure the motherboard's BIOS
+Aura/LED setting; Colorfan cannot control hardware before the OS runs.
+
 ## Keybindings
 
 | Key | Action |

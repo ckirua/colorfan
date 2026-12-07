@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Add `colorfan --off` to turn off every zone on the configured device without a TUI and persist black after success.
+- Include a systemd user service for boot-time off with lingering; document the firmware/POST limitation.
+
 ## [0.1.0] — 2026-10-21
 
 Initial release of **colorfan**, a small TUI for setting ASUS Aura / ARGB colors via OpenRGB.

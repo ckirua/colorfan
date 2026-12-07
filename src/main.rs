@@ -24,6 +24,17 @@ fn main() {
 }
 
 fn run() -> Result<()> {
+    let mut args = std::env::args_os().skip(1);
+    match (args.next(), args.next()) {
+        (None, None) => {}
+        (Some(arg), None) if arg == "--off" => return turn_off(),
+        (Some(arg), None) if arg == "--help" || arg == "-h" => {
+            println!("Usage: colorfan [--off]\n\nWithout arguments, open the TUI.\n  --off  Set every zone on the configured device to black, save, and exit.");
+            return Ok(());
+        }
+        _ => anyhow::bail!("usage: colorfan [--off]"),
+    }
+
     let config = Config::load().context("loading config")?;
 
     let _sdk_server = if config.prefer_sdk {
@@ -62,6 +73,28 @@ fn run() -> Result<()> {
     let result = event_loop(&mut terminal, &mut app);
     restore_terminal(&mut terminal)?;
     result
+}
+
+fn turn_off() -> Result<()> {
+    let mut config = Config::load().context("loading config")?;
+    let devices = openrgb::list_devices(&config)?;
+    let device = devices
+        .iter()
+        .find(|device| device.index == config.device)
+        .context("configured OpenRGB device not found")?;
+    anyhow::ensure!(!device.zones.is_empty(), "configured device has no zones");
+    let zones: Vec<(u32, &str)> = (0..device.zones.len() as u32)
+        .map(|zone| (zone, "000000"))
+        .collect();
+    let result = openrgb::apply_zones(&config, config.device, &zones)?;
+    anyhow::ensure!(result.success, "turning LEDs off failed: {}", result.output);
+    config.zone_colors = zones
+        .into_iter()
+        .map(|(zone, color)| (zone, color.to_owned()))
+        .collect();
+    config.save().context("saving off colors")?;
+    println!("colorfan: device {} LEDs off ({})", config.device, result.backend);
+    Ok(())
 }
 
 fn setup_terminal() -> Result<Terminal<CrosstermBackend<io::Stdout>>> {
