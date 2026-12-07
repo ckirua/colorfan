@@ -55,10 +55,10 @@ impl Config {
         let path = config_file_path();
 
         if path.exists() {
-            let text = fs::read_to_string(&path)
-                .with_context(|| format!("reading {}", path.display()))?;
-            let file_cfg: Config = toml::from_str(&text)
-                .with_context(|| format!("parsing {}", path.display()))?;
+            let text =
+                fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+            let file_cfg: Config =
+                toml::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
             cfg = file_cfg;
         }
 

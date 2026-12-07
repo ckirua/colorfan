@@ -93,7 +93,10 @@ fn turn_off() -> Result<()> {
         .map(|(zone, color)| (zone, color.to_owned()))
         .collect();
     config.save().context("saving off colors")?;
-    println!("colorfan: device {} LEDs off ({})", config.device, result.backend);
+    println!(
+        "colorfan: device {} LEDs off ({})",
+        config.device, result.backend
+    );
     Ok(())
 }
 
@@ -112,10 +115,7 @@ fn restore_terminal(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> Re
     Ok(())
 }
 
-fn event_loop(
-    terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
-    app: &mut App,
-) -> Result<()> {
+fn event_loop(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>, app: &mut App) -> Result<()> {
     loop {
         let _ = app.poll_jobs();
         terminal.draw(|f| ui::draw(f, app))?;

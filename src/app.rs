@@ -153,10 +153,7 @@ impl App {
         } else {
             let zones = &self.device().zones;
             let i = sel - 1;
-            zones
-                .get(i)
-                .cloned()
-                .unwrap_or_else(|| format!("Zone {i}"))
+            zones.get(i).cloned().unwrap_or_else(|| format!("Zone {i}"))
         }
     }
 
@@ -411,8 +408,7 @@ impl App {
         let cfg = self.config.clone();
         let profile = profile.to_string();
         thread::spawn(move || {
-            let result = openrgb::load_profile(&cfg, &profile)
-                .map_err(|e| format!("{e:#}"));
+            let result = openrgb::load_profile(&cfg, &profile).map_err(|e| format!("{e:#}"));
             let _ = tx.send(JobOutcome::Profile { profile, result });
         });
     }
@@ -519,10 +515,9 @@ impl App {
         self.job_rx = Some(rx);
 
         thread::spawn(move || {
-            let zone_refs: Vec<(u32, &str)> =
-                zones.iter().map(|(z, c)| (*z, c.as_str())).collect();
-            let result = openrgb::apply_zones(&cfg, device, &zone_refs)
-                .map_err(|e| format!("{e:#}"));
+            let zone_refs: Vec<(u32, &str)> = zones.iter().map(|(z, c)| (*z, c.as_str())).collect();
+            let result =
+                openrgb::apply_zones(&cfg, device, &zone_refs).map_err(|e| format!("{e:#}"));
             let _ = tx.send(JobOutcome::Apply {
                 hex,
                 target_label,
@@ -535,8 +530,7 @@ impl App {
     fn ensure_zone_colors_len(&mut self) {
         let n = self.device().zones.len();
         if self.zone_colors.len() < n {
-            self.zone_colors
-                .resize(n, DEFAULT_ZONE_COLOR.to_string());
+            self.zone_colors.resize(n, DEFAULT_ZONE_COLOR.to_string());
         } else if self.zone_colors.len() > n {
             self.zone_colors.truncate(n);
         }

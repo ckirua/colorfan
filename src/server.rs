@@ -63,11 +63,8 @@ impl OpenRgbServer {
         let deadline = Instant::now() + Duration::from_secs(30);
         let mut port_ready_at: Option<Instant> = None;
         while Instant::now() < deadline {
-            if TcpStream::connect_timeout(
-                &SDK_ADDR.parse().unwrap(),
-                Duration::from_millis(200),
-            )
-            .is_ok()
+            if TcpStream::connect_timeout(&SDK_ADDR.parse().unwrap(), Duration::from_millis(200))
+                .is_ok()
             {
                 if port_ready_at.is_none() {
                     port_ready_at = Some(Instant::now());
@@ -112,10 +109,7 @@ impl Drop for OpenRgbServer {
 
 fn sdk_has_controllers() -> bool {
     match crate::sdk::SdkClient::connect() {
-        Ok(mut c) => c
-            .list_controllers()
-            .map(|v| !v.is_empty())
-            .unwrap_or(false),
+        Ok(mut c) => c.list_controllers().map(|v| !v.is_empty()).unwrap_or(false),
         Err(_) => false,
     }
 }

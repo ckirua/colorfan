@@ -61,7 +61,11 @@ impl SdkClient {
         };
 
         // Negotiate protocol (lowest of client/server). Older servers may not reply.
-        match client.request_u32(0, ID_REQUEST_PROTOCOL_VERSION, &CLIENT_PROTOCOL.to_le_bytes()) {
+        match client.request_u32(
+            0,
+            ID_REQUEST_PROTOCOL_VERSION,
+            &CLIENT_PROTOCOL.to_le_bytes(),
+        ) {
             Ok(server_ver) => {
                 client.protocol = CLIENT_PROTOCOL.min(server_ver);
             }
@@ -202,21 +206,6 @@ fn update_zone_leds_data_size(num_leds: usize) -> usize {
     4 + 4 + 2 + 4 * num_leds
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn update_zone_leds_data_size_includes_size_field() {
-        // 2 LEDs: data_size(4) + zone(4) + num(2) + 2*RGBColor(8) = 18
-        assert_eq!(update_zone_leds_data_size(2), 18);
-        // 60 LEDs: 4+4+2+240 = 250
-        assert_eq!(update_zone_leds_data_size(60), 250);
-        // Regression: old bug used 4+2+4*n (excluded data_size) → server rejected applies.
-        assert_ne!(update_zone_leds_data_size(2), 4 + 2 + 8);
-    }
-}
-
 fn parse_controller(data: &[u8], protocol: u32) -> Result<(String, Vec<SdkZone>)> {
     let mut c = Cursor::new(data);
     let _data_size = c.u32()?; // leading size field inside payload
@@ -351,9 +340,20 @@ impl<'a> Cursor<'a> {
 
 /// True if something accepts TCP on the OpenRGB SDK port.
 pub fn sdk_port_open() -> bool {
-    TcpStream::connect_timeout(
-        &DEFAULT_ADDR.parse().unwrap(),
-        Duration::from_millis(200),
-    )
-    .is_ok()
+    TcpStream::connect_timeout(&DEFAULT_ADDR.parse().unwrap(), Duration::from_millis(200)).is_ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn update_zone_leds_data_size_includes_size_field() {
+        // 2 LEDs: data_size(4) + zone(4) + num(2) + 2*RGBColor(8) = 18
+        assert_eq!(update_zone_leds_data_size(2), 18);
+        // 60 LEDs: 4+4+2+240 = 250
+        assert_eq!(update_zone_leds_data_size(60), 250);
+        // Regression: old bug used 4+2+4*n (excluded data_size) → server rejected applies.
+        assert_ne!(update_zone_leds_data_size(2), 4 + 2 + 8);
+    }
 }

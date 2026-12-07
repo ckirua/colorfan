@@ -52,7 +52,10 @@ pub fn list_devices(cfg: &Config) -> Result<Vec<DeviceInfo>> {
                 truncate(&result.output, 400)
             );
         }
-        bail!("openrgb --list-devices failed:\n{}", truncate(&result.output, 400));
+        bail!(
+            "openrgb --list-devices failed:\n{}",
+            truncate(&result.output, 400)
+        );
     }
     Ok(parse_devices(&result.output))
 }
@@ -72,11 +75,7 @@ pub fn list_devices(cfg: &Config) -> Result<Vec<DeviceInfo>> {
 /// ```
 ///
 /// Pass an empty `zones` slice to apply device-wide (no `-z`).
-pub fn apply_zones(
-    cfg: &Config,
-    device: u32,
-    zones: &[(u32, &str)],
-) -> Result<CommandResult> {
+pub fn apply_zones(cfg: &Config, device: u32, zones: &[(u32, &str)]) -> Result<CommandResult> {
     let mode = if cfg.mode.trim().is_empty() {
         "direct"
     } else {
@@ -95,10 +94,8 @@ pub fn apply_zones(
     // Prefer SDK: UpdateZoneLEDs is per-zone and skips OpenRGB cold-start (~7–8s).
     if cfg.prefer_sdk && sdk::sdk_port_open() {
         let started = Instant::now();
-        let zone_refs: Vec<(u32, &str)> = normalized
-            .iter()
-            .map(|(z, h)| (*z, h.as_str()))
-            .collect();
+        let zone_refs: Vec<(u32, &str)> =
+            normalized.iter().map(|(z, h)| (*z, h.as_str())).collect();
         match try_sdk_apply(device, &zone_refs) {
             Ok(()) => {
                 let ms = started.elapsed().as_millis();
@@ -187,9 +184,7 @@ fn run_openrgb(cfg: &Config, extra: &[&str], use_sudo: bool) -> Result<CommandRe
     }
 
     let command_line = shell_join(&argv);
-    let (program, args) = argv
-        .split_first()
-        .ok_or_else(|| anyhow!("empty command"))?;
+    let (program, args) = argv.split_first().ok_or_else(|| anyhow!("empty command"))?;
 
     let mut cmd = Command::new(program);
     cmd.args(args);
@@ -409,9 +404,8 @@ mod tests {
         assert_eq!(
             args,
             vec![
-                "-d", "0", "-z", "1", "-m", "direct", "-c", "0000FF",
-                "-d", "0", "-z", "2", "-m", "direct", "-c", "00FF00",
-                "-d", "0", "-z", "3", "-m", "direct", "-c", "FF0000",
+                "-d", "0", "-z", "1", "-m", "direct", "-c", "0000FF", "-d", "0", "-z", "2", "-m",
+                "direct", "-c", "00FF00", "-d", "0", "-z", "3", "-m", "direct", "-c", "FF0000",
             ]
         );
     }

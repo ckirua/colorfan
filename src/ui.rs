@@ -42,12 +42,10 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App) {
         ),
         Span::raw("  "),
         Span::styled(
-            format!(
-                "Device {}: {}",
-                app.device().index,
-                app.device().name
-            ),
-            Style::default().fg(Color::White).add_modifier(Modifier::BOLD),
+            format!("Device {}: {}", app.device().index, app.device().name),
+            Style::default()
+                .fg(Color::White)
+                .add_modifier(Modifier::BOLD),
         ),
         Span::raw("  "),
         Span::styled(
@@ -171,10 +169,7 @@ fn draw_hex(frame: &mut Frame, area: Rect, app: &App) {
                 .add_modifier(Modifier::BOLD),
         ),
         Span::raw("   active "),
-        Span::styled(
-            format!("#{}", app.color_hex),
-            Style::default().fg(swatch),
-        ),
+        Span::styled(format!("#{}", app.color_hex), Style::default().fg(swatch)),
     ]);
     let p = Paragraph::new(line).block(focus_block("Hex  (type RRGGBB, Enter apply)", focused));
     frame.render_widget(p, area);
@@ -235,7 +230,11 @@ fn draw_status(frame: &mut Frame, area: Rect, app: &App) {
     } else {
         Style::default()
     };
-    let title = if app.busy { "Last run  · BUSY" } else { "Last run" };
+    let title = if app.busy {
+        "Last run  · BUSY"
+    } else {
+        "Last run"
+    };
     let p = Paragraph::new(lines).wrap(Wrap { trim: true }).block(
         Block::default()
             .borders(Borders::ALL)
