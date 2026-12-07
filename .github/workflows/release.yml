@@ -282,7 +282,10 @@ jobs:
       - name: "Download GitHub Artifacts"
         uses: actions/download-artifact@v8
         with:
-          pattern: artifacts-*
+          # Narrowed from `artifacts-*`: re-downloading the manifest this job just
+          # uploaded races the artifact API ("No artifacts found for ID"). The
+          # Cleanup step deleted it before `gh release create` anyway.
+          pattern: artifacts-build-*
           path: artifacts
           merge-multiple: true
       - name: Cleanup
