@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- Packaging: releases also attach `colorfan_amd64.deb` — a version-free alias of
+  the `.deb`, installable via `releases/latest/download/`.
+
 ## [0.3.1] — 2026-12-07
 
 - Added: `--version` / `-V` flag printing the installed version.

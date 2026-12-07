@@ -13,7 +13,7 @@ Pushing an annotated tag `vX.Y.Z` — matching `version` in `Cargo.toml` — tri
 | `colorfan-installer.sh` | `curl \| sh` installer, pinned to this release's version |
 | `sha256.sum` | checksums for all artifacts |
 | `source.tar.gz` (+ `.sha256`) | source snapshot |
-| `colorfan_X.Y.Z-1_amd64.deb` | Debian/Ubuntu package, `Depends: openrgb` |
+| `colorfan_X.Y.Z-1_amd64.deb` + `colorfan_amd64.deb` | Debian/Ubuntu package, `Depends: openrgb`; the alias is the same file under a version-free name for `releases/latest/download/` |
 
 Release notes are generated from the `## [X.Y.Z]` section of `CHANGELOG.md`.
 
@@ -44,6 +44,9 @@ The tag workflow also runs the `CI` workflow on the `main` push (fmt, clippy
 `allow-dirty = ["ci"]` so dist tolerates the diff. If you ever regenerate the
 workflow (`dist init`), re-add the `build-deb` job afterwards: it must upload under
 an `artifacts-*` name so the `host` job's glob attaches the `.deb` to the release.
+The job also `cp`s the result to the version-free alias `colorfan_amd64.deb`
+(picked up by the same `target/debian/*.deb` upload glob) so releases install via
+`releases/latest/download/`; keep that step when re-adding the job.
 
 ## Install / update / rollback
 
@@ -70,11 +73,13 @@ curl --proto '=https' --tlsv1.2 -LsSf \
 ### Debian/Ubuntu package
 
 ```bash
-curl -fLO https://github.com/ckirua/colorfan/releases/download/v0.3.1/colorfan_0.3.1-1_amd64.deb
-sudo apt install ./colorfan_0.3.1-1_amd64.deb
+curl -fLO https://github.com/ckirua/colorfan/releases/latest/download/colorfan_amd64.deb
+sudo apt install ./colorfan_amd64.deb
 ```
 
-Installs `/usr/bin/colorfan`; `openrgb` comes in as a declared dependency.
+Installs `/usr/bin/colorfan`; `openrgb` comes in as a declared dependency. Each
+release also carries the version-named `.deb`; for an exact older version (or
+rollback) use its pinned URL: `.../releases/download/vX.Y.Z/colorfan_X.Y.Z-1_amd64.deb`.
 
 ## Boot-off service
 

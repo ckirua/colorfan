@@ -29,13 +29,14 @@ updates in place.
 ### Debian/Ubuntu package
 
 ```bash
-curl -fLO https://github.com/ckirua/colorfan/releases/download/v0.3.1/colorfan_0.3.1-1_amd64.deb
-sudo apt install ./colorfan_0.3.1-1_amd64.deb
+curl -fLO https://github.com/ckirua/colorfan/releases/latest/download/colorfan_amd64.deb
+sudo apt install ./colorfan_amd64.deb
 ```
 
 Installs `/usr/bin/colorfan` and pulls in `openrgb` as a dependency. For the
-boot-off service, set `ExecStart=/usr/bin/colorfan`. Newer versions: pick the
-`.deb` from the [releases page](https://github.com/ckirua/colorfan/releases).
+boot-off service, set `ExecStart=/usr/bin/colorfan`. Releases also attach the
+version-named `.deb` (`colorfan_X.Y.Z-1_amd64.deb`) — the same file under a
+provenance-friendly name; `apt` ignores filenames.
 
 ### Manual
 

@@ -227,6 +227,10 @@ jobs:
         run: cargo install cargo-deb --locked
       - name: Build .deb
         run: cargo deb
+      - name: Alias .deb for latest-download URL
+        # Version-free duplicate; the same file under a stable name so it can be
+        # fetched via releases/latest/download/ (apt ignores filenames).
+        run: cp target/debian/colorfan_*.deb target/debian/colorfan_amd64.deb
       - name: Upload .deb
         uses: actions/upload-artifact@v7
         with:
