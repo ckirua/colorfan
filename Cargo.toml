@@ -1,9 +1,11 @@
 [package]
 name = "colorfan"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Small TUI to set ASUS Aura / ARGB colors via OpenRGB"
 license = "MIT"
+repository = "https://github.com/ckirua/colorfan"
+homepage = "https://github.com/ckirua/colorfan"
 
 [dependencies]
 anyhow = "1.0.104"
@@ -11,3 +13,19 @@ crossterm = "0.29.0"
 ratatui = "0.30.2"
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.1.8"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
+strip = true
+
+[package.metadata.deb]
+maintainer = "Kirua <196174340+ckirua@users.noreply.github.com>"
+depends = ["openrgb"]
+section = "utils"
+extended-description = """
+Terminal UI to set ASUS Aura / ARGB colors through OpenRGB, using the SDK
+server for fast per-zone applies with a multi-zone CLI fallback. Includes a
+headless --off mode for blanking LEDs at boot via a systemd user service.
+"""

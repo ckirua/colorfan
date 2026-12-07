@@ -4,17 +4,50 @@ Terminal UI (TUI) to set **ASUS Aura / ARGB** colors through system **OpenRGB**.
 
 Typical setup: OpenRGB device `0` is the mainboard Aura controller, with zones such as *Aura Mainboard* and *Aura Addressable 1/2/3*. Confirm indices with `openrgb --list-devices`. Machine-specific wiring: [docs/HARDWARE.md](docs/HARDWARE.md).
 
-## Install prebuilt binary
+## Install
 
-Grab the static x86_64 Linux build from [GitHub releases](https://github.com/ckirua/colorfan/releases) — a single binary with no runtime dependencies:
+colorfan drives an existing **OpenRGB** install — the `openrgb` binary (distro
+package or [official release](https://github.com/CalcProgrammer1/OpenRGB/releases))
+must be on the machine.
+
+### Shell installer (recommended)
+
+Static musl binary, no runtime dependencies. Installs to `~/.local/bin` — where the
+boot-off service below expects it:
 
 ```bash
-mkdir -p ~/.local/bin
-curl -fsSL https://github.com/ckirua/colorfan/releases/latest/download/colorfan-x86_64-linux-musl -o ~/.local/bin/colorfan
-chmod +x ~/.local/bin/colorfan
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/ckirua/colorfan/releases/latest/download/colorfan-installer.sh \
+  | COLORFAN_UNMANAGED_INSTALL="$HOME/.local/bin" sh
 ```
 
-Pin a version by replacing `latest` with a tag, e.g. `releases/download/v0.2.0/colorfan-x86_64-linux-musl`. An `openrgb` binary must still exist on the machine (distro package or [official release](https://github.com/CalcProgrammer1/OpenRGB/releases)); colorfan drives it.
+Ensure `~/.local/bin` is on your `PATH`. Without `COLORFAN_UNMANAGED_INSTALL` the
+installer defaults to `~/.cargo/bin` (like other Rust tools) — adjust the service's
+`ExecStart` in that case. Each installer is pinned to its release; re-running it
+updates in place.
+
+### Debian/Ubuntu package
+
+```bash
+curl -fLO https://github.com/ckirua/colorfan/releases/download/v0.3.0/colorfan_0.3.0-1_amd64.deb
+sudo apt install ./colorfan_0.3.0-1_amd64.deb
+```
+
+Installs `/usr/bin/colorfan` and pulls in `openrgb` as a dependency. For the
+boot-off service, set `ExecStart=/usr/bin/colorfan`. Newer versions: pick the
+`.deb` from the [releases page](https://github.com/ckirua/colorfan/releases).
+
+### Manual
+
+Every release attaches `colorfan-x86_64-unknown-linux-musl.tar.xz` (+ `.sha256`):
+
+```bash
+tar -xJf colorfan-x86_64-unknown-linux-musl.tar.xz
+install -Dm755 colorfan-x86_64-unknown-linux-musl/colorfan ~/.local/bin/colorfan
+```
+
+Or [build from source](#build--run). Release pipeline, updates/rollback, and
+hardware-test procedures: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Build & run
 
@@ -32,11 +65,11 @@ Requires `openrgb` on `PATH` (or set `OPENRGB_PATH`). `Cargo.lock` is tracked (b
 device, applies black (`000000`), saves those colors only after a successful apply,
 and exits. Other devices are unchanged. Normal TUI startup remains interactive.
 
-Install the binary and the included systemd **user** service:
+Install the binary to `~/.local/bin` first (any method above; for a `.deb` install,
+set `ExecStart=/usr/bin/colorfan` instead), then install the included systemd
+**user** service:
 
 ```bash
-cargo build --release
-install -Dm755 target/release/colorfan ~/.local/bin/colorfan
 install -Dm644 colorfan-off.service ~/.config/systemd/user/colorfan-off.service
 systemctl --user daemon-reload
 systemctl --user enable --now colorfan-off.service

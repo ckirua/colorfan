@@ -2,9 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [0.3.0] — 2026-12-07
 
-- README: document installing the prebuilt static binary via curl.
+- Added: cargo-dist automated releases — pushing a `vX.Y.Z` tag builds the static musl binary, a shell installer (`colorfan-installer.sh`), SHA256 checksums, and a source tarball, then publishes the GitHub Release with notes generated from this changelog.
+- Added: `.deb` package (amd64, `Depends: openrgb`) attached to every release.
+- Added: CI workflow — rustfmt, clippy (`-D warnings`), and tests on every push/PR.
+- Changed: README install section now leads with the curl installer and `.deb`; codebase formatted with `cargo fmt`; `sdk.rs` test module moved to end of file (clippy `items_after_test_module`).
 
 ## [0.2.0] — 2026-12-07
 
