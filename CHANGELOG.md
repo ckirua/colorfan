@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.1] — 2026-12-07
+
+- Added: `--version` / `-V` flag printing the installed version.
+
 ## [0.3.0] — 2026-12-07
 
 - Added: cargo-dist automated releases — pushing a `vX.Y.Z` tag builds the static musl binary, a shell installer (`colorfan-installer.sh`), SHA256 checksums, and a source tarball, then publishes the GitHub Release with notes generated from this changelog.

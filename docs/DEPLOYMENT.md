@@ -70,8 +70,8 @@ curl --proto '=https' --tlsv1.2 -LsSf \
 ### Debian/Ubuntu package
 
 ```bash
-curl -fLO https://github.com/ckirua/colorfan/releases/download/v0.3.0/colorfan_0.3.0-1_amd64.deb
-sudo apt install ./colorfan_0.3.0-1_amd64.deb
+curl -fLO https://github.com/ckirua/colorfan/releases/download/v0.3.1/colorfan_0.3.1-1_amd64.deb
+sudo apt install ./colorfan_0.3.1-1_amd64.deb
 ```
 
 Installs `/usr/bin/colorfan`; `openrgb` comes in as a declared dependency.
