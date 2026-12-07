@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [0.2.0] — 2026-12-07
 
 - Add `colorfan --off` to turn off every zone on the configured device without a TUI and persist black after success.
 - Include a systemd user service for boot-time off with lingering; document the firmware/POST limitation.
